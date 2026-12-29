@@ -2,6 +2,9 @@
 #aws_lb_target_group . fastapi . arn/id
 #└── type ──────────┘  └─name─┘  └attr┘
 
+# current AWS account, used to build the ECR image URL (no account ID in code)
+data "aws_caller_identity" "current" {}
+
 data "aws_vpc" "default" {
   default = true
 }
@@ -97,7 +100,7 @@ resource "aws_ecs_task_definition" "fastapi" {
   container_definitions = jsonencode([
     {
       name      = "fastapi"
-      image     = "885123106640.dkr.ecr.us-east-1.amazonaws.com/fastapi-app:latest"
+      image     = "${data.aws_caller_identity.current.account_id}.dkr.ecr.us-east-1.amazonaws.com/fastapi-app:latest"
       essential = true
       portMappings = [
         {
